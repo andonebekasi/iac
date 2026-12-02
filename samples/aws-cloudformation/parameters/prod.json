@@ -1,0 +1,13 @@
+[
+  { "ParameterKey": "ProjectName", "ParameterValue": "demo-app" },
+  { "ParameterKey": "Environment", "ParameterValue": "prod" },
+  { "ParameterKey": "VpcCidr", "ParameterValue": "10.20.0.0/16" },
+  { "ParameterKey": "PublicSubnet1Cidr", "ParameterValue": "10.20.1.0/24" },
+  { "ParameterKey": "PublicSubnet2Cidr", "ParameterValue": "10.20.2.0/24" },
+  { "ParameterKey": "PrivateSubnet1Cidr", "ParameterValue": "10.20.11.0/24" },
+  { "ParameterKey": "PrivateSubnet2Cidr", "ParameterValue": "10.20.12.0/24" },
+  { "ParameterKey": "AppBucketArn", "ParameterValue": "arn:aws:s3:::demo-app-assets-prod" },
+  { "ParameterKey": "EnableGithubOidc", "ParameterValue": "true" },
+  { "ParameterKey": "GithubRepo", "ParameterValue": "myorg/my-infra-repo" },
+  { "ParameterKey": "InstanceType", "ParameterValue": "m6i.large" }
+]

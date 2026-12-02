@@ -1,0 +1,10 @@
+subscription_id           = "00000000-0000-0000-0000-000000000000"
+project_name              = "demo-app"
+environment               = "dev"
+location                  = "southeastasia"
+vnet_address_space        = ["10.30.0.0/16"]
+app_subnet_prefix         = "10.30.1.0/24"
+db_subnet_prefix          = "10.30.2.0/24"
+developer_group_object_id = "11111111-2222-3333-4444-555555555555"
+vm_size                   = "Standard_B1s"
+ssh_public_key            = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyReplaceMe user@host"

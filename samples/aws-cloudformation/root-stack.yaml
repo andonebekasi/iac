@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Root Stack Orchestrator — Menggabungkan Nested Stacks Network, IAM, & Compute
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: "Identitas Proyek & Environment" }
+        Parameters: [ProjectName, Environment]
+      - Label: { default: "Konfigurasi Jaringan (VPC & Subnets)" }
+        Parameters: [VpcCidr, PublicSubnet1Cidr, PublicSubnet2Cidr, PrivateSubnet1Cidr, PrivateSubnet2Cidr]
+      - Label: { default: "Konfigurasi IAM & Compute" }
+        Parameters: [AppBucketArn, EnableGithubOidc, GithubRepo, InstanceType]
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: demo-app
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+  VpcCidr:
+    Type: String
+    Default: 10.10.0.0/16
+  PublicSubnet1Cidr:
+    Type: String
+    Default: 10.10.1.0/24
+  PublicSubnet2Cidr:
+    Type: String
+    Default: 10.10.2.0/24
+  PrivateSubnet1Cidr:
+    Type: String
+    Default: 10.10.11.0/24
+  PrivateSubnet2Cidr:
+    Type: String
+    Default: 10.10.12.0/24
+  AppBucketArn:
+    Type: String
+    Default: arn:aws:s3:::demo-app-assets-dev
+  EnableGithubOidc:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+  GithubRepo:
+    Type: String
+    Default: myorg/my-infra-repo
+  InstanceType:
+    Type: String
+    Default: t3.micro
+
+Resources:
+  # 1. Nested Stack Network (setara `module "network"` di Terraform)
+  # Catatan: Path relatif `./nested-stacks/...` otomatis di-upload ke S3 oleh `aws cloudformation package`!
+  NetworkStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./nested-stacks/01-network.yaml
+      Parameters:
+        NamePrefix: !Sub "${ProjectName}-${Environment}"
+        VpcCidr: !Ref VpcCidr
+        PublicSubnet1Cidr: !Ref PublicSubnet1Cidr
+        PublicSubnet2Cidr: !Ref PublicSubnet2Cidr
+        PrivateSubnet1Cidr: !Ref PrivateSubnet1Cidr
+        PrivateSubnet2Cidr: !Ref PrivateSubnet2Cidr
+
+  # 2. Nested Stack IAM (setara `module "iam"` di Terraform)
+  IamStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./nested-stacks/02-iam.yaml
+      Parameters:
+        NamePrefix: !Sub "${ProjectName}-${Environment}"
+        AppBucketArn: !Ref AppBucketArn
+        EnableGithubOidc: !Ref EnableGithubOidc
+        GithubRepo: !Ref GithubRepo
+
+  # 3. Nested Stack Compute (menerima output dari NetworkStack & IamStack!)
+  ComputeStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./nested-stacks/03-compute.yaml
+      Parameters:
+        NamePrefix: !Sub "${ProjectName}-${Environment}"
+        Environment: !Ref Environment
+        InstanceType: !Ref InstanceType
+        SubnetId: !GetAtt NetworkStack.Outputs.PrivateSubnet1Id
+        SecurityGroupId: !GetAtt NetworkStack.Outputs.AppSecurityGroupId
+        IamInstanceProfileName: !GetAtt IamStack.Outputs.AppInstanceProfileName
+
+Outputs:
+  VpcId:
+    Description: ID VPC dari NetworkStack
+    Value: !GetAtt NetworkStack.Outputs.VpcId
+    Export:
+      Name: !Sub "${AWS::StackName}-VpcId"
+  AppRoleArn:
+    Description: ARN IAM Role aplikasi dari IamStack
+    Value: !GetAtt IamStack.Outputs.AppRoleArn
+  GithubDeployerRoleArn:
+    Description: ARN GitHub OIDC Role
+    Value: !GetAtt IamStack.Outputs.GithubDeployerRoleArn
+  AppInstanceId:
+    Description: EC2 Instance ID dari ComputeStack
+    Value: !GetAtt ComputeStack.Outputs.InstanceId
+  AppPrivateIp:
+    Description: Private IP EC2 aplikasi
+    Value: !GetAtt ComputeStack.Outputs.PrivateIp

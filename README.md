@@ -1,1 +1,97 @@
-# iac
+# IaC, Cloud Architecture, DevOps & Kubernetes Knowledge Base
+
+Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pakai (*samples*) untuk **Infrastructure as Code (IaC)**, **Multi-Cloud Architecture**, **DevSecOps / SecOps**, **Docker & Kubernetes**, serta **GitOps & Software Deployments** dalam Bahasa Indonesia.
+
+**Navigasi Cepat:** [IaC](#1-infrastructure-as-code-iac--configuration-management-docsiac) · [Containers & K8s](#2-containers-kubernetes--security-docscontainers-k8s) · [Git, GitOps & Deployment](#3-git-gitops--software-deployments-docsdevops-gitops) · [Cloud Architecture & DevSecOps](#4-cloud-architecture-multi-cloud--security-docscloud-architecture) · [Matriks Skill DevSecOps](#matriks-skill-devsecops-ringkasan-cepat) · [Sample Templates](#sample-templates-samples)
+
+---
+
+## Struktur Repositori
+
+```text
+.
+├── README.md
+├── .gitignore
+├── docs/
+│   ├── iac/                      # Terraform, OpenTofu, CloudFormation, Azure Bicep, Ansible
+│   ├── containers-k8s/           # Docker, Kubernetes CLI & Troubleshooting, K8s Security Topology
+│   ├── devops-gitops/            # Git CLI, GitOps (Argo CD & Flux), Software Deployments
+│   └── cloud-architecture/       # Multi-Cloud Services, Landing Zone, DevSecOps/SecOps, DevSecOps Skills, Cloud Architect
+└── samples/                      # Template IaC modular siap pakai (Terraform & CloudFormation)
+    ├── README.md
+    ├── aws/                      # Terraform AWS (VPC + EC2 + IAM + OIDC)
+    ├── gcp/                      # Terraform GCP (VPC + Cloud NAT + VM + IAM + WIF)
+    ├── azure/                    # Terraform Azure (RG + VNet + NSG + VM + Managed Identity + RBAC)
+    └── aws-cloudformation/       # AWS CloudFormation Nested Stacks (Network, IAM, Compute)
+```
+
+---
+
+## Daftar Panduan (`docs/`)
+
+### 1. Infrastructure as Code (IaC) & Configuration Management (`docs/iac/`)
+
+| Dokumen | Ringkasan |
+| :--- | :--- |
+| [Panduan Lengkap Terraform](docs/iac/terraform-guide.md) | Konsep dasar, CLI, Remote State di berbagai cloud, implementasi multi-cloud & on-prem, CI/CD, cheatsheet, & troubleshooting. |
+| [Terraform Cheatsheet, Versi & Edisi](docs/iac/terraform-cheatsheet-versions-editions.md) | Referensi cepat perintah CLI Terraform, sejarah versi, serta perbandingan Community vs HCP Terraform vs Enterprise. |
+| [Keamanan Terraform & VA Check (DevSecOps IaC)](docs/iac/terraform-security-va-guide.md) | Shift-Left Security: Trivy, Checkov, TFLint, OPA/Conftest, Gitleaks, KICS vs Snyk IaC, serta integrasi CI/CD & pre-commit. |
+| [Panduan Lengkap OpenTofu](docs/iac/opentofu-guide.md) | Fitur eksklusif OpenTofu (State Encryption, Early Evaluation, Provider `for_each`, `-exclude`), migrasi dari Terraform, & CLI cheatsheet. |
+| [Panduan Lengkap AWS CloudFormation](docs/iac/aws-cloudformation-guide.md) | Template YAML, Intrinsic Functions, Change Sets, Nested Stacks, StackSets, Drift Detection, `cfn-lint`/`cfn-guard`, & AWS CLI cheatsheet. |
+| [Panduan Lengkap Azure Bicep](docs/iac/azure-bicep-guide.md) | Sintaks Bicep, Modules, Deployment Stacks, CLI cheatsheet (`az bicep`/`az deployment`/`az stack`), CI/CD, & perbandingan IaC. |
+| [Panduan Lengkap Ansible](docs/iac/ansible-guide.md) | Configuration Management, Roles, Playbook + Ansible Vault, integrasi Terraform + Ansible, perbandingan tools, & troubleshooting. |
+
+### 2. Containers, Kubernetes & Security (`docs/containers-k8s/`)
+
+| Dokumen | Ringkasan |
+| :--- | :--- |
+| [Panduan Lengkap Docker & Kubernetes](docs/containers-k8s/docker-and-k8s-guide.md) | Hubungan Docker & K8s, alur end-to-end dari Dockerfile ke cluster K8s, Multi-Stage Build, Docker Compose, security hardening, & cheatsheet. |
+| [Panduan K8s, `kubectl` Cheatsheet & Troubleshooting](docs/containers-k8s/k8s-guide-cheatsheet-troubleshooting.md) | Arsitektur & struktur manifest Kubernetes, cheatsheet lengkap `kubectl`, dan playbook troubleshooting error produksi. |
+| [Arsitektur & Topologi Keamanan Kubernetes](docs/containers-k8s/k8s-security-architecture-topology.md) | Zero-Trust design untuk Edge/WAF, FE, BE, QA, Redis, Message Broker, & DB/RDS lengkap dengan NetworkPolicy, RBAC, & simulasi serangan. |
+
+### 3. Git, GitOps & Software Deployments (`docs/devops-gitops/`)
+
+| Dokumen | Ringkasan |
+| :--- | :--- |
+| [Panduan & Cheatsheet Git CLI](docs/devops-gitops/git-cheatsheet-guide.md) | Operasi harian Git, branching, stashing, undo/recovery (`reset`, `revert`, `reflog`), strategi branching tim, & resep kasus nyata. |
+| [Panduan Lengkap GitOps](docs/devops-gitops/gitops-guide.md) | Konsep & arsitektur GitOps, Argo CD & Flux, Secret Management, cheatsheet CLI, use case, & troubleshooting. |
+| [Panduan Lengkap Software Deployments](docs/devops-gitops/software-deployments-guide.md) | Strategi rilis (Rolling, Blue-Green, Canary, Feature Flags), Zero-Downtime, Expand & Contract DB, Rollback vs Roll Forward, & metrik DORA. |
+| [Software Deployment di Tahun 2026 (ID)](docs/devops-gitops/octopus-software-deployment-2026-id.md) | Strategi, 5 tahapan deployment modern, dan checklist lengkap mengacu pada referensi Octopus Deploy. |
+
+### 4. Cloud Architecture, Multi-Cloud & Security (`docs/cloud-architecture/`)
+
+| Dokumen | Ringkasan |
+| :--- | :--- |
+| [Layanan Multi-Cloud (AWS, GCP, Azure & OCI)](docs/cloud-architecture/cloud-services-aws-gcp-azure-oci.md) | Pemetaan layanan lintas 4 cloud provider, fungsi tiap kategori, konfigurasi wajib produksi, & blueprint arsitektur. |
+| [Panduan Lengkap Cloud Landing Zone](docs/cloud-architecture/cloud-landing-zone-guide.md) | Multi-account/multi-environment Landing Zone (AWS Control Tower, GCP, Azure, OCI, Tencent Cloud), guardrail, & compliance (OJK/ISO 27001/UU PDP). |
+| [Panduan Lengkap DevSecOps & SecOps Multi-Cloud](docs/cloud-architecture/devsecops-secops-cloud-guide.md) | Gabungan Shift-Left DevSecOps dan Cloud SOC / SecOps (Runtime Detection, SIEM/SOAR, Automated Incident Response) di AWS, GCP, Azure, & OCI. |
+| [Matriks Skill & Panduan Kompetensi DevSecOps](docs/cloud-architecture/devsecops-skills-matrix-guide.md) | Peta level kompetensi wajib & panduan teknis: Java/Spring Security (code review), Jenkins hardening & DevSecOps pipeline, Golang review, serta Cloud Security (Alibaba Cloud & AWS: IAM, Network, Secrets). |
+| [Bedah JD & Use Case: Lead Cloud Solution Architect](docs/cloud-architecture/lead-cloud-solution-architect-jd-usecases.md) | Bedah tanggung jawab, kualifikasi, dan use case arsitektur nyata Lead Cloud Solution Architect di sektor Asuransi / FSI. |
+
+#### Matriks Skill DevSecOps (Ringkasan Cepat)
+
+Ringkasan level kompetensi dari [Matriks Skill & Panduan Kompetensi DevSecOps](docs/cloud-architecture/devsecops-skills-matrix-guide.md) — klik setiap skill untuk langsung membaca panduan detailnya:
+
+| Skill | Level yang Dibutuhkan | Panduan Detail |
+| :--- | :--- | :--- |
+| **Java / Spring** | Bisa *code review* dan paham **Spring Security**, **wajib** | [Baca bagian Java/Spring](docs/cloud-architecture/devsecops-skills-matrix-guide.md#2-java--spring--secure-code-review--spring-security-wajib) |
+| **Jenkins / CI-CD** | Bisa *hardening* dan membuat **DevSecOps pipeline**, **wajib** | [Baca bagian Jenkins/CI-CD](docs/cloud-architecture/devsecops-skills-matrix-guide.md#3-jenkins--ci-cd--hardening--devsecops-pipeline-wajib) |
+| **Golang** | Bisa baca dan *review*, **nice-to-have sampai wajib** | [Baca bagian Golang](docs/cloud-architecture/devsecops-skills-matrix-guide.md#4-golang--membaca-kode--secure-code-review-nice-to-have-sampai-wajib) |
+| **Cloud (Alibaba / AWS)** | **IAM, Network, Secrets**, **wajib** | [Baca bagian Cloud Alibaba/AWS](docs/cloud-architecture/devsecops-skills-matrix-guide.md#5-cloud-alibaba-cloud--aws--iam-network--secrets-wajib) |
+
+---
+
+## Sample Templates (`samples/`)
+
+Lihat dokumentasi lengkap penggunaan di [samples/README.md](samples/README.md).
+
+- **Terraform AWS** — [samples/aws/](samples/aws/) (VPC, Subnets, Security Group, EC2, IAM Role/Policy, OIDC)
+- **Terraform GCP** — [samples/gcp/](samples/gcp/) (VPC, Cloud NAT, Private VM, Service Account, Custom Role, GitHub WIF)
+- **Terraform Azure** — [samples/azure/](samples/azure/) (Resource Group, VNet, NSG, VM, Managed Identity, Custom RBAC)
+- **AWS CloudFormation** — [samples/aws-cloudformation/](samples/aws-cloudformation/) ([README](samples/aws-cloudformation/README.md), Nested Stacks untuk Network, IAM, & Compute + parameter `dev`/`prod`)
+
+---
+
+## Catatan Penggunaan
+
+- Pastikan selalu menyalin file `terraform.tfvars.example` menjadi `terraform.tfvars` sebelum menjalankan Terraform/OpenTofu. File `.tfvars`, `.tfstate`, dan kredensial sudah otomatis diabaikan oleh [`.gitignore`](.gitignore).

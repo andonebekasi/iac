@@ -1,0 +1,124 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Nested Stack 02 - Least-Privilege IAM Role & Instance Profile, Auditor Group, & GitHub Actions OIDC Role
+
+Parameters:
+  NamePrefix:
+    Type: String
+  AppBucketArn:
+    Type: String
+    Description: ARN S3 bucket yang boleh diakses oleh IAM Role aplikasi
+  EnableGithubOidc:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+  GithubRepo:
+    Type: String
+    Default: myorg/my-infra-repo
+    Description: Repository GitHub yang diizinkan assume role via OIDC (format org/repo)
+
+Conditions:
+  ShouldCreateGithubOidc: !Equals [!Ref EnableGithubOidc, "true"]
+
+Resources:
+  # ============================================================================
+  # 1. IAM Role Aplikasi + Managed Policy + Instance Profile (Keyless Workload)
+  # ============================================================================
+  AppIamRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${NamePrefix}-app-role"
+      Description: Least-privilege IAM role untuk workload EC2
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Memungkinkan koneksi shell aman melalui AWS SSM Session Manager (tanpa SSH port 22)
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: !Sub "${NamePrefix}-app-least-privilege"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: AllowAppBucketReadWrite
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:ListBucket
+                Resource:
+                  - !Ref AppBucketArn
+                  - !Sub "${AppBucketArn}/*"
+              - Sid: AllowReadAppParameters
+                Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                  - ssm:GetParametersByPath
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${NamePrefix}/*"
+
+  AppInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub "${NamePrefix}-app-profile"
+      Roles:
+        - !Ref AppIamRole
+
+  # ============================================================================
+  # 2. IAM Group Read-Only Developer (RBAC Berbasis Group)
+  # ============================================================================
+  ReadOnlyDevelopersGroup:
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: !Sub "${NamePrefix}-readonly-devs"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/ReadOnlyAccess
+
+  # ============================================================================
+  # 3. GitHub Actions OIDC Provider & Deployer Role (CI/CD Tanpa Static Key)
+  # ============================================================================
+  GithubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: ShouldCreateGithubOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+      ThumbprintList:
+        - 6938fd4d98bab03faadb97b34396831e3780aea1
+
+  GithubDeployerRole:
+    Type: AWS::IAM::Role
+    Condition: ShouldCreateGithubOidc
+    Properties:
+      RoleName: !Sub "${NamePrefix}-github-deployer"
+      Description: !Sub "Role CI/CD GitHub Actions OIDC khusus repo ${GithubRepo} branch main"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GithubOidcProvider
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GithubRepo}:ref:refs/heads/main"
+
+Outputs:
+  AppRoleArn:
+    Description: ARN IAM Role aplikasi
+    Value: !GetAtt AppIamRole.Arn
+  AppInstanceProfileName:
+    Description: Nama Instance Profile untuk ditempel ke EC2
+    Value: !Ref AppInstanceProfile
+  ReadOnlyGroupName:
+    Description: Nama IAM Group developer read-only
+    Value: !Ref ReadOnlyDevelopersGroup
+  GithubDeployerRoleArn:
+    Description: ARN Role GitHub OIDC (jika diaktifkan)
+    Value: !If [ShouldCreateGithubOidc, !GetAtt GithubDeployerRole.Arn, "disabled"]
