@@ -2,7 +2,7 @@
 
 Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pakai (*samples*) untuk **Infrastructure as Code (IaC)**, **Multi-Cloud Architecture**, **DevSecOps / SecOps**, **Docker & Kubernetes**, serta **GitOps & Software Deployments** dalam Bahasa Indonesia.
 
-**Navigasi Cepat:** [IaC](#1-infrastructure-as-code-iac--configuration-management-docsiac) · [Containers & K8s](#2-containers-kubernetes--security-docscontainers-k8s) · [Git, GitOps & Deployment](#3-git-gitops--software-deployments-docsdevops-gitops) · [Cloud Architecture & DevSecOps](#4-cloud-architecture-multi-cloud--security-docscloud-architecture) · [Matriks Skill DevSecOps](#matriks-skill-devsecops-ringkasan-cepat) · [Sample Templates](#sample-templates-samples)
+**Navigasi Cepat:** [Instalasi Cepat (`curl`)](#instalasi-cepat-via-curl-semua-os) · [IaC](#1-infrastructure-as-code-iac--configuration-management-docsiac) · [Containers & K8s](#2-containers-kubernetes--security-docscontainers-k8s) · [Git, GitOps & Deployment](#3-git-gitops--software-deployments-docsdevops-gitops) · [Cloud Architecture & DevSecOps](#4-cloud-architecture-multi-cloud--security-docscloud-architecture) · [Matriks Skill DevSecOps](#matriks-skill-devsecops-ringkasan-cepat) · [Sample Templates](#sample-templates-samples)
 
 ---
 
@@ -17,6 +17,15 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
 │   ├── containers-k8s/           # Docker, Kubernetes CLI & Troubleshooting, K8s Security Topology
 │   ├── devops-gitops/            # Git CLI, GitOps (Argo CD & Flux), Software Deployments
 │   └── cloud-architecture/       # Multi-Cloud Services, Landing Zone, DevSecOps/SecOps, DevSecOps Skills, Cloud Architect
+├── scripts/                      # Installer lintas OS via curl (IaC & Multi-Cloud CLI latest stable)
+│   ├── README.md
+│   ├── install-terraform.{sh,ps1}  # Terraform latest stable (Linux, macOS, BSD, Windows)
+│   ├── install-opentofu.{sh,ps1}   # OpenTofu latest stable (Linux, macOS, BSD, Windows)
+│   ├── install-ansible.sh          # Ansible latest stable (Linux, macOS, FreeBSD, WSL)
+│   ├── install-aws-cli.{sh,ps1}    # AWS CLI v2 latest (Linux, macOS, WSL, Windows)
+│   ├── install-gcp-cli.{sh,ps1}    # Google Cloud CLI / gcloud latest (Linux, macOS, WSL, Windows)
+│   ├── install-azure-cli.{sh,ps1}  # Azure CLI / az latest (Linux, macOS, WSL, Windows)
+│   └── install-oci-cli.{sh,ps1}    # Oracle Cloud CLI / oci latest (Linux, macOS, WSL, Windows)
 └── samples/                      # Template IaC & Configuration Management siap pakai (Terraform, CloudFormation, & Ansible)
     ├── README.md
     ├── aws/                      # Terraform AWS (VPC + EC2 + IAM + OIDC)
@@ -24,6 +33,41 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
     ├── azure/                    # Terraform Azure (RG + VNet + NSG + VM + Managed Identity + RBAC)
     ├── aws-cloudformation/       # AWS CloudFormation Nested Stacks (Network, IAM, Compute)
     └── ansible/                  # Ansible Modular (OS Hardening, Nginx Reverse Proxy, Vault, Dynamic Inventory, & Patching)
+```
+
+---
+
+## Instalasi Cepat via `curl` (Semua OS)
+
+Repositori ini menyediakan script installer otomatis (*auto-detect* OS & arsitektur + verifikasi **SHA256** untuk binary IaC) di folder [`scripts/`](scripts/) untuk menginstall **versi terbaru yang stabil (*latest stable*)** bagi **Terraform, OpenTofu, Ansible, AWS CLI v2, GCP CLI (`gcloud`), Azure CLI (`az`), & OCI CLI (`oci`)**. Lihat opsi lanjutan (`--version`, `--dry-run`, `--install-dir`, `--components`, & alternatif upstream) di [scripts/README.md](scripts/README.md).
+
+### Linux, macOS, BSD, WSL & Unix
+
+```bash
+# IaC & Configuration Management
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-terraform.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-opentofu.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-ansible.sh | sh
+
+# Multi-Cloud CLI (AWS, GCP, Azure, OCI)
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-aws-cli.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-gcp-cli.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-azure-cli.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.sh | sh
+```
+
+### Windows (PowerShell)
+
+```powershell
+# IaC Tools (untuk Ansible di Windows gunakan WSL2 + install-ansible.sh)
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-terraform.ps1 | iex
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-opentofu.ps1 | iex
+
+# Multi-Cloud CLI (AWS, GCP, Azure, OCI)
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-aws-cli.ps1 | iex
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-gcp-cli.ps1 | iex
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-azure-cli.ps1 | iex
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.ps1 | iex
 ```
 
 ---
