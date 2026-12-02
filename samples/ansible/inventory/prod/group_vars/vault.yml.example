@@ -1,0 +1,10 @@
+---
+# Contoh variabel rahasia untuk environment PROD.
+# Cara pakai yang aman:
+#   cp inventory/prod/group_vars/vault.yml.example inventory/prod/group_vars/vault.yml
+#   ansible-vault encrypt inventory/prod/group_vars/vault.yml
+# Jalankan playbook dengan:
+#   ansible-playbook -i inventory/prod/hosts.yml playbooks/site.yml --ask-vault-pass
+
+vault_app_api_token: "CHANGE-ME-prod-api-token"
+vault_db_password: "CHANGE-ME-prod-db-password"

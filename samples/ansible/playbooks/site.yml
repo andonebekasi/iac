@@ -1,0 +1,29 @@
+---
+# Master Playbook — mengorkestrasi OS hardening & konfigurasi aplikasi secara modular.
+# Contoh eksekusi:
+#   ansible-playbook -i inventory/dev/hosts.yml playbooks/site.yml --check --diff
+#   ansible-playbook -i inventory/prod/hosts.yml playbooks/site.yml --ask-vault-pass
+
+- name: Tahap 1 — Baseline OS Hardening untuk semua server
+  ansible.builtin.import_playbook: hardening.yml
+
+- name: Tahap 2 — Konfigurasi Nginx Reverse Proxy pada Web Servers (Rolling Update)
+  hosts: webservers
+  become: true
+  serial: "{{ rollout_batch_size | default(1) }}"
+
+  pre_tasks:
+    - name: Tampilkan target host & environment sebelum rollout
+      ansible.builtin.debug:
+        msg: "Configuring {{ inventory_hostname }} (env={{ env_name | default('unset') }}, upstream={{ app_upstream_host }}:{{ app_upstream_port }})"
+
+  roles:
+    - role: nginx_app
+
+  post_tasks:
+    - name: Verifikasi endpoint health check Nginx lokal
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ nginx_listen_port }}/healthz"
+        status_code: 200
+      when: not ansible_check_mode
+      tags: [verify]

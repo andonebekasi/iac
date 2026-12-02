@@ -1,0 +1,10 @@
+---
+# Variabel khusus grup webservers di production
+nginx_server_name: "app.example.com"
+nginx_listen_port: 80
+app_upstream_host: "127.0.0.1"
+app_upstream_port: 8080
+nginx_worker_connections: 2048
+nginx_client_max_body_size: "10m"
+nginx_rate_limit_rps: "20r/s"
+nginx_rate_limit_burst: 40

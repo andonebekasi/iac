@@ -17,12 +17,13 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
 │   ├── containers-k8s/           # Docker, Kubernetes CLI & Troubleshooting, K8s Security Topology
 │   ├── devops-gitops/            # Git CLI, GitOps (Argo CD & Flux), Software Deployments
 │   └── cloud-architecture/       # Multi-Cloud Services, Landing Zone, DevSecOps/SecOps, DevSecOps Skills, Cloud Architect
-└── samples/                      # Template IaC modular siap pakai (Terraform & CloudFormation)
+└── samples/                      # Template IaC & Configuration Management siap pakai (Terraform, CloudFormation, & Ansible)
     ├── README.md
     ├── aws/                      # Terraform AWS (VPC + EC2 + IAM + OIDC)
     ├── gcp/                      # Terraform GCP (VPC + Cloud NAT + VM + IAM + WIF)
     ├── azure/                    # Terraform Azure (RG + VNet + NSG + VM + Managed Identity + RBAC)
-    └── aws-cloudformation/       # AWS CloudFormation Nested Stacks (Network, IAM, Compute)
+    ├── aws-cloudformation/       # AWS CloudFormation Nested Stacks (Network, IAM, Compute)
+    └── ansible/                  # Ansible Modular (OS Hardening, Nginx Reverse Proxy, Vault, Dynamic Inventory, & Patching)
 ```
 
 ---
@@ -89,9 +90,13 @@ Lihat dokumentasi lengkap penggunaan di [samples/README.md](samples/README.md).
 - **Terraform GCP** — [samples/gcp/](samples/gcp/) (VPC, Cloud NAT, Private VM, Service Account, Custom Role, GitHub WIF)
 - **Terraform Azure** — [samples/azure/](samples/azure/) (Resource Group, VNet, NSG, VM, Managed Identity, Custom RBAC)
 - **AWS CloudFormation** — [samples/aws-cloudformation/](samples/aws-cloudformation/) ([README](samples/aws-cloudformation/README.md), Nested Stacks untuk Network, IAM, & Compute + parameter `dev`/`prod`)
+- **Ansible** — [samples/ansible/](samples/ansible/) ([README](samples/ansible/README.md), Modular Configuration Management: `ansible.cfg`, Inventory `dev`/`prod` + AWS EC2 Dynamic Inventory, Roles `os_hardening` & `nginx_app`, Playbooks `site.yml` / `hardening.yml` / `patching.yml`, serta contoh Ansible Vault)
+
+> **Catatan Peran Template**: **Terraform** & **AWS CloudFormation** digunakan untuk **Day-0/1 Infrastructure Provisioning** (membangun VPC/VNet, Subnet, Firewall/SG/NSG, VM/EC2, dan IAM/RBAC secara *stateful*), sedangkan **Ansible** digunakan sebagai pasangan **Day-1/2 Configuration Management** (melakukan OS hardening, konfigurasi firewall UFW/Fail2ban, setup Nginx reverse proxy, dan OS patching secara *agentless* & *idempotent* di dalam VM yang sudah dibuat).
 
 ---
 
 ## Catatan Penggunaan
 
 - Pastikan selalu menyalin file `terraform.tfvars.example` menjadi `terraform.tfvars` sebelum menjalankan Terraform/OpenTofu. File `.tfvars`, `.tfstate`, dan kredensial sudah otomatis diabaikan oleh [`.gitignore`](.gitignore).
+- Untuk sample **Ansible**, install terlebih dahulu koleksi Galaxy (`ansible-galaxy collection install -r collections/requirements.yml`), lalu salin `vault.yml.example` menjadi `vault.yml` dan enkripsi dengan `ansible-vault encrypt`. File password vault (`.vault_pass`, `vault_pass.txt`) serta `*.retry` sudah otomatis diabaikan oleh [`.gitignore`](.gitignore).

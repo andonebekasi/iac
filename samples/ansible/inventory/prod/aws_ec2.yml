@@ -1,0 +1,26 @@
+---
+# Dynamic Inventory AWS EC2 (membutuhkan collection `amazon.aws` & boto3/botocore).
+# Cocok untuk otomatis mendeteksi EC2 yang dibuat oleh Terraform (`samples/aws/`)
+# atau AWS CloudFormation (`samples/aws-cloudformation/`).
+#
+# Uji hasil discovery:
+#   ansible-inventory -i inventory/prod/aws_ec2.yml --graph
+plugin: amazon.aws.aws_ec2
+regions:
+  - ap-southeast-1
+filters:
+  instance-state-name: running
+  tag:Project: demo-app
+  tag:Environment: prod
+keyed_groups:
+  - key: tags.Role | default('untagged')
+    prefix: role
+    separator: "_"
+  - key: placement.availability_zone
+    prefix: az
+    separator: "_"
+hostnames:
+  - tag:Name
+  - private-ip-address
+compose:
+  ansible_host: private_ip_address

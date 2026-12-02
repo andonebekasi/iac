@@ -1,0 +1,10 @@
+---
+# Nilai default role nginx_app
+nginx_server_name: "_"
+nginx_listen_port: 80
+app_upstream_host: "127.0.0.1"
+app_upstream_port: 8080
+nginx_worker_connections: 1024
+nginx_client_max_body_size: "10m"
+nginx_rate_limit_rps: "10r/s"
+nginx_rate_limit_burst: 20

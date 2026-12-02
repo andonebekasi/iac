@@ -1,0 +1,23 @@
+---
+env_name: dev
+project_name: demo-app
+ansible_python_interpreter: /usr/bin/python3
+
+# OS Hardening settings (dev)
+ssh_port: 22
+ssh_allow_password_auth: false
+ssh_permit_root_login: "no"
+ufw_allowed_tcp_ports:
+  - "22"
+  - "80"
+  - "443"
+fail2ban_maxretry: 5
+fail2ban_bantime: "10m"
+patching_auto_reboot: false
+
+# Nginx reverse proxy settings (dev)
+nginx_server_name: "dev.demo-app.internal"
+nginx_listen_port: 80
+app_upstream_host: "127.0.0.1"
+app_upstream_port: 8080
+nginx_worker_connections: 512

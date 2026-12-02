@@ -1,0 +1,25 @@
+---
+# Nilai default role os_hardening (bisa di-override di group_vars / host_vars)
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_allow_password_auth: false
+ssh_max_auth_tries: 3
+
+ufw_allowed_tcp_ports:
+  - "22"
+  - "80"
+  - "443"
+
+fail2ban_bantime: "30m"
+fail2ban_findtime: "10m"
+fail2ban_maxretry: 5
+
+sysctl_hardening_params:
+  net.ipv4.ip_forward: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+  kernel.randomize_va_space: 2

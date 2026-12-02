@@ -1,0 +1,10 @@
+---
+# Contoh variabel rahasia untuk environment DEV.
+# Cara pakai yang aman:
+#   cp inventory/dev/group_vars/vault.yml.example inventory/dev/group_vars/vault.yml
+#   ansible-vault encrypt inventory/dev/group_vars/vault.yml
+# File vault.yml yang SUDAH terenkripsi aman di-commit ke Git.
+# JANGAN PERNAH commit file plaintext password atau file .vault_pass!
+
+vault_app_api_token: "CHANGE-ME-dev-api-token"
+vault_db_password: "CHANGE-ME-dev-db-password"

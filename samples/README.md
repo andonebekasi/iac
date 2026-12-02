@@ -1,19 +1,22 @@
-# Sample Terraform Templates: Infra + IAM/RBAC (AWS, GCP, & Azure)
+# Sample Templates: Provisioning IaC (Terraform & CloudFormation) + Configuration Management (Ansible)
 
-Direktori ini berisi **template Terraform siap pakai yang modular** untuk **AWS**, **GCP**, dan **Azure**. Setiap template menggabungkan:
-1. **Infrastructure Layer (`modules/network` + Compute)** — VPC/VNet, Subnets, Firewall/SG/NSG, dan Private VM.
-2. **IAM / RBAC Layer (`modules/iam` atau `modules/rbac`)** — Workload Identity (*least-privilege*), Custom Role/Policy, RBAC Tim Developer (berbasis Group), serta autentikasi CI/CD *keyless* (OIDC / Workload Identity).
+Direktori ini berisi **template siap pakai yang modular** untuk seluruh siklus hidup infrastruktur:
+1. **Infrastructure Provisioning (Day-0/1 — Stateful)**:
+   - **Terraform (`aws/`, `gcp/`, `azure/`)** — menggabungkan **Infrastructure Layer** (`modules/network` + Compute: VPC/VNet, Subnets, Firewall/SG/NSG, Private VM) dan **IAM / RBAC Layer** (`modules/iam` atau `modules/rbac`: Workload Identity *least-privilege*, Custom Role/Policy, RBAC Tim Developer, serta CI/CD *keyless* OIDC/WIF).
+   - **AWS CloudFormation (`aws-cloudformation/`)** — arsitektur **Nested Stacks** modular (`01-network.yaml`, `02-iam.yaml`, `03-compute.yaml`) dengan parameter `dev`/`prod`.
+2. **Configuration Management & Day-2 Operations (Day-1/2 — Agentless & Idempotent)**:
+   - **Ansible (`ansible/`)** — konfigurasi isi OS & aplikasi di dalam VM hasil provisioning (OS hardening SSH/sysctl/UFW/Fail2ban, Nginx reverse proxy + security headers, Ansible Vault, Dynamic Inventory AWS EC2, serta rutin OS patching dengan rolling reboot terkontrol).
 
 ---
 
-## 1. Struktur Direktori Terraform
+## 1. Struktur Direktori `samples/`
 
-Ketiga cloud mengikuti pola struktur **Root Module + Child Modules** yang konsisten dan standar industri:
+Seluruh sample mengikuti pola struktur modular standar industri agar mudah dipelihara lintas environment (`dev`/`prod`):
 
 ```text
 samples/
 ├── README.md                        # Dokumentasi ini
-├── aws/                             # Sample AWS (VPC + EC2 + IAM + OIDC)
+├── aws/                             # Terraform AWS (VPC + EC2 + IAM + OIDC)
 │   ├── versions.tf                  # Versi Terraform & constraint provider
 │   ├── backend.tf                   # Remote state (AWS S3 + Native Lockfile)
 │   ├── providers.tf                 # Konfigurasi provider AWS & default_tags
@@ -31,7 +34,7 @@ samples/
 │           ├── main.tf
 │           ├── variables.tf
 │           └── outputs.tf
-├── gcp/                             # Sample GCP (VPC + Cloud NAT + VM + SA + Custom Role + WIF)
+├── gcp/                             # Terraform GCP (VPC + Cloud NAT + VM + SA + Custom Role + WIF)
 │   ├── versions.tf
 │   ├── backend.tf                   # Remote state (GCS native locking)
 │   ├── providers.tf
@@ -43,18 +46,30 @@ samples/
 │   └── modules/
 │       ├── network/                 # VPC, Private Subnet, Cloud Router/NAT, Firewall IAP
 │       └── iam/                     # Service Account, Custom Role, iam_member, GitHub WIF
-└── azure/                           # Sample Azure (RG + VNet + NSG + VM + Managed Identity + RBAC)
-    ├── versions.tf
-    ├── backend.tf                   # Remote state (Azure Blob + Entra ID Auth)
-    ├── providers.tf
-    ├── variables.tf
-    ├── locals.tf
-    ├── main.tf
-    ├── outputs.tf
-    ├── terraform.tfvars.example
-    └── modules/
-        ├── network/                 # Resource Group, VNet, App/DB Subnets, NSG
-        └── rbac/                    # User-Assigned Managed Identity, Custom Role, Role Assignments
+├── azure/                           # Terraform Azure (RG + VNet + NSG + VM + Managed Identity + RBAC)
+│   ├── versions.tf
+│   ├── backend.tf                   # Remote state (Azure Blob + Entra ID Auth)
+│   ├── providers.tf
+│   ├── variables.tf
+│   ├── locals.tf
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── terraform.tfvars.example
+│   └── modules/
+│       ├── network/                 # Resource Group, VNet, App/DB Subnets, NSG
+│       └── rbac/                    # User-Assigned Managed Identity, Custom Role, Role Assignments
+├── aws-cloudformation/              # AWS CloudFormation Modular (Nested Stacks)
+│   ├── README.md                    # Panduan detail CloudFormation sample
+│   ├── root-stack.yaml              # Root Orchestrator
+│   ├── parameters/                  # Parameter terpisah per environment (dev.json, prod.json)
+│   └── nested-stacks/               # 01-network.yaml, 02-iam.yaml, 03-compute.yaml
+└── ansible/                         # Ansible Modular (Configuration Management & Day-2 Ops)
+    ├── README.md                    # Panduan detail Ansible sample
+    ├── ansible.cfg                  # Konfigurasi default Ansible (SSH pipelining, forks, roles_path)
+    ├── collections/requirements.yml # Daftar koleksi Galaxy (community.general, ansible.posix, amazon.aws)
+    ├── inventory/                   # Inventory statis dev/prod, group_vars, vault.yml.example, & Dynamic AWS EC2
+    ├── playbooks/                   # site.yml (master), hardening.yml, & patching.yml
+    └── roles/                       # Reusable roles: os_hardening & nginx_app
 ```
 
 ---
@@ -171,3 +186,48 @@ terraform destroy
 
 > **Tips Pengembangan Lebih Lanjut (Production Scale)**:
 > Jika proyek sudah membesar, pisahkan state antara **01-network**, **02-iam-rbac**, dan **03-compute** menjadi folder/state terpisah agar *blast radius* kecil dan tim Security/IAM dapat mengontrol perubahan RBAC secara independen dari tim Aplikasi.
+
+---
+
+## 5. Sample AWS CloudFormation (`samples/aws-cloudformation/`)
+
+Untuk tim yang menggunakan ekosistem native AWS tanpa mengelola remote state Terraform secara manual, lihat panduan lengkap di [samples/aws-cloudformation/README.md](aws-cloudformation/README.md).
+
+- **Arsitektur**: **Nested Stacks** (`root-stack.yaml` memanggil `01-network.yaml`, `02-iam.yaml`, dan `03-compute.yaml`) dengan pemisahan parameter `parameters/dev.json` dan `parameters/prod.json`.
+- **Keamanan**: Private EC2 tanpa port 22 publik (akses via AWS SSM Session Manager), IMDSv2 wajib, EBS `gp3` terenkripsi, `DeletionPolicy: Retain`, dan GitHub OIDC *keyless*.
+
+---
+
+## 6. Sample Ansible (`samples/ansible/`)
+
+Setelah VM/EC2 berhasil dibuat oleh **Terraform** (`samples/aws/`, `samples/gcp/`, `samples/azure/`) atau **AWS CloudFormation** (`samples/aws-cloudformation/`), gunakan **Ansible** di [samples/ansible/](ansible/) untuk mengonfigurasi isi OS, hardening, middleware, dan patching secara **agentless** & **idempotent**. Baca panduan detail di [samples/ansible/README.md](ansible/README.md).
+
+### Ringkasan Komponen Sample Ansible
+
+| Komponen | Lokasi | Fungsi Utama |
+| :--- | :--- | :--- |
+| **Konfigurasi Global** | `ansible/ansible.cfg` & `collections/requirements.yml` | Optimasi SSH (`pipelining`, `ControlPersist`), `forks`, serta deklarasi Galaxy collections (`community.general`, `ansible.posix`, `amazon.aws`). |
+| **Inventory & Vault** | `ansible/inventory/dev/` & `ansible/inventory/prod/` | Pemisahan host & `group_vars` per environment, contoh secret `vault.yml.example` untuk **Ansible Vault**, serta **Dynamic Inventory** `aws_ec2.yml` berbasis tag AWS. |
+| **Role OS Hardening** | `ansible/roles/os_hardening/` | Hardening SSH (validasi `sshd -t`), parameter kernel `sysctl`, firewall UFW default-deny, Fail2ban jail, dan `unattended-upgrades`. |
+| **Role Nginx Reverse Proxy** | `ansible/roles/nginx_app/` | Reverse proxy ke aplikasi backend (`127.0.0.1:8080`), `server_tokens off`, security headers, rate limiting, validasi `nginx -t`, dan endpoint `/healthz`. |
+| **Playbooks Modular** | `ansible/playbooks/` | `site.yml` (master orchestrator + rolling update `serial: 1`), `hardening.yml` (khusus baseline security), dan `patching.yml` (OS patching + controlled rolling reboot). |
+
+### Quick Start Menjalankan Sample Ansible
+
+```bash
+cd samples/ansible
+
+# 1. Install Galaxy collections
+ansible-galaxy collection install -r collections/requirements.yml
+
+# 2. Siapkan file secret terenkripsi (jangan commit plaintext!)
+cp inventory/dev/group_vars/vault.yml.example inventory/dev/group_vars/vault.yml
+ansible-vault encrypt inventory/dev/group_vars/vault.yml
+
+# 3. Validasi sintaks & dry-run (setara `terraform plan`)
+ansible-playbook playbooks/site.yml --syntax-check
+ansible-playbook -i inventory/dev/hosts.yml playbooks/site.yml --check --diff --ask-vault-pass
+
+# 4. Eksekusi ke environment dev (atau gunakan inventory/prod/aws_ec2.yml untuk prod)
+ansible-playbook -i inventory/dev/hosts.yml playbooks/site.yml --ask-vault-pass
+```

@@ -1,0 +1,9 @@
+---
+# Playbook khusus OS Hardening (dapat dijalankan berdiri sendiri atau via site.yml)
+- name: Baseline Security Hardening (SSH, sysctl, UFW, Fail2ban, Auto-Updates)
+  hosts: all
+  become: true
+  serial: "{{ hardening_batch_size | default('50%') }}"
+
+  roles:
+    - role: os_hardening

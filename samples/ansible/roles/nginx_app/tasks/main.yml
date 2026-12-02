@@ -1,0 +1,64 @@
+---
+- name: Install Nginx web server
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [nginx, packages]
+
+- name: Nonaktifkan informasi versi Nginx (server_tokens off)
+  ansible.builtin.lineinfile:
+    path: /etc/nginx/nginx.conf
+    regexp: "^\\s*#?\\s*server_tokens\\s+"
+    line: "        server_tokens off;"
+    insertafter: "http \\{"
+    state: present
+  notify: Reload nginx
+  tags: [nginx, hardening]
+
+- name: Atur worker_connections di nginx.conf
+  ansible.builtin.lineinfile:
+    path: /etc/nginx/nginx.conf
+    regexp: "^\\s*worker_connections\\s+"
+    line: "        worker_connections {{ nginx_worker_connections }};"
+    state: present
+  notify: Reload nginx
+  tags: [nginx]
+
+- name: Hapus symlink situs default Nginx
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+  tags: [nginx]
+
+- name: Deploy konfigurasi reverse proxy Nginx dari Jinja2 template
+  ansible.builtin.template:
+    src: nginx_app.conf.j2
+    dest: /etc/nginx/sites-available/demo-app.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+  tags: [nginx]
+
+- name: Aktifkan virtual host demo-app
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/demo-app.conf
+    dest: /etc/nginx/sites-enabled/demo-app.conf
+    state: link
+  notify: Reload nginx
+  tags: [nginx]
+
+- name: Validasi sintaks konfigurasi Nginx sebelum reload/start
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  tags: [nginx]
+
+- name: Pastikan service Nginx berjalan dan enabled saat boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+  tags: [nginx]

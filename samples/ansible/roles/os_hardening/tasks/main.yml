@@ -1,0 +1,84 @@
+---
+- name: Install paket keamanan dasar OS (UFW, Fail2ban, Unattended Upgrades)
+  ansible.builtin.apt:
+    name:
+      - ufw
+      - fail2ban
+      - unattended-upgrades
+      - apt-listchanges
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [packages, hardening]
+
+- name: Hardening konfigurasi SSH daemon
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    state: present
+    validate: "sshd -t -f %s"
+  loop:
+    - { regexp: "^#?Port\\s+", line: "Port {{ ssh_port }}" }
+    - { regexp: "^#?PermitRootLogin\\s+", line: "PermitRootLogin {{ ssh_permit_root_login }}" }
+    - { regexp: "^#?PasswordAuthentication\\s+", line: "PasswordAuthentication {{ 'yes' if ssh_allow_password_auth else 'no' }}" }
+    - { regexp: "^#?PermitEmptyPasswords\\s+", line: "PermitEmptyPasswords no" }
+    - { regexp: "^#?MaxAuthTries\\s+", line: "MaxAuthTries {{ ssh_max_auth_tries }}" }
+    - { regexp: "^#?X11Forwarding\\s+", line: "X11Forwarding no" }
+  notify: Restart sshd
+  tags: [ssh, hardening]
+
+- name: Terapkan parameter keamanan kernel (sysctl)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value | string }}"
+    sysctl_file: /etc/sysctl.d/99-security-hardening.conf
+    state: present
+    reload: true
+  loop: "{{ sysctl_hardening_params | dict2items }}"
+  tags: [sysctl, hardening]
+
+- name: Izinkan port TCP yang diizinkan di UFW Firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ ufw_allowed_tcp_ports }}"
+  tags: [ufw, firewall, hardening]
+
+- name: Aktifkan UFW dengan default deny incoming & allow outgoing
+  community.general.ufw:
+    state: enabled
+    direction: incoming
+    policy: deny
+  tags: [ufw, firewall, hardening]
+
+- name: Deploy konfigurasi Fail2ban jail.local dari Jinja2 template
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+  tags: [fail2ban, hardening]
+
+- name: Pastikan service Fail2ban aktif dan enabled saat boot
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+  tags: [fail2ban, hardening]
+
+- name: Aktifkan update keamanan otomatis (unattended-upgrades)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  tags: [patching, hardening]

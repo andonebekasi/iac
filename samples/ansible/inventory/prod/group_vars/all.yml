@@ -1,0 +1,16 @@
+---
+env_name: prod
+project_name: demo-app
+ansible_python_interpreter: /usr/bin/python3
+
+# OS Hardening settings (prod — lebih ketat)
+ssh_port: 22
+ssh_allow_password_auth: false
+ssh_permit_root_login: "no"
+ufw_allowed_tcp_ports:
+  - "22"
+  - "80"
+  - "443"
+fail2ban_maxretry: 3
+fail2ban_bantime: "1h"
+patching_auto_reboot: false
