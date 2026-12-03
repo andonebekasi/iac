@@ -1,8 +1,9 @@
-# Script Instalasi Otomatis (`curl` Installer) — IaC & Multi-Cloud CLI
+# Script Instalasi Otomatis (`curl` Installer) — IaC, Multi-Cloud CLI & Teleport
 
 Direktori ini berisi **script installer lintas OS** (*cross-platform*) untuk menginstall **versi terbaru yang stabil (*latest stable*)** dari:
 - **IaC & Configuration Management**: **Terraform**, **OpenTofu (`tofu`)**, & **Ansible**
 - **Multi-Cloud CLI**: **AWS CLI v2 (`aws`)**, **Google Cloud CLI (`gcloud`)**, **Azure CLI (`az`)**, & **Oracle Cloud CLI (`oci`)**
+- **Zero-Trust Access (PAM)**: **Teleport Server (Semua Linux)** & **Teleport Agent/CLI (Semua OS)** — baca panduan lengkapnya di [Panduan Lengkap Teleport](../docs/cloud-architecture/teleport-guide.md)
 
 ---
 
@@ -17,6 +18,8 @@ Direktori ini berisi **script installer lintas OS** (*cross-platform*) untuk men
 | **Cloud CLI** | **GCP CLI** (`gcloud`) | [`install-gcp-cli.sh`](install-gcp-cli.sh) | [`install-gcp-cli.ps1`](install-gcp-cli.ps1) | Tarball rapid channel resmi + setup non-interaktif + symlink `gcloud`/`gsutil`/`bq` |
 | **Cloud CLI** | **Azure CLI** (`az`) | [`install-azure-cli.sh`](install-azure-cli.sh) | [`install-azure-cli.ps1`](install-azure-cli.ps1) | Repo resmi Microsoft (`apt`/`dnf`/`zypper`), Homebrew, atau isolasi `venv`/`pipx` |
 | **Cloud CLI** | **OCI CLI** (`oci`) | [`install-oci-cli.sh`](install-oci-cli.sh) | [`install-oci-cli.ps1`](install-oci-cli.ps1) | Installer resmi Oracle (`--accept-all-defaults`), Homebrew, atau isolasi `venv`/`pipx` |
+| **Zero-Trust** | **Teleport Server** | [`install-teleport-server.sh`](install-teleport-server.sh) | *Linux Only* | Auto-detect semua Linux (repo resmi `apt`/`dnf`/`yum`/`zypper` atau tarball + SHA256 + `systemd`) |
+| **Zero-Trust** | **Teleport Agent & CLI** | [`install-teleport-agent.sh`](install-teleport-agent.sh) | [`install-teleport-agent.ps1`](install-teleport-agent.ps1) | Linux (semua distro), macOS (`tarball`/`pkg`/`brew`), Windows (`tsh`/`tctl`/`tbot` + `windows-auth-setup`) + SHA256 |
 
 ---
 
@@ -51,6 +54,15 @@ curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.sh | sh
 ```
 
+#### Teleport (Zero-Trust Server & Agent — Latest Stable)
+```bash
+# Teleport Server (Semua distro Linux — Ubuntu/Debian, RHEL/Rocky/Alma/AMZN, SUSE, Alpine, Arch, Fedora, dll.)
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-server.sh | sh
+
+# Teleport Agent & CLI (Linux semua distro, macOS Intel/Apple Silicon, WSL, Git Bash)
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.sh | sh
+```
+
 **Install semua Cloud CLI sekaligus (Linux / macOS / WSL):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-aws-cli.sh | sh && \
@@ -72,6 +84,9 @@ irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-aws-
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-gcp-cli.ps1 | iex
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-azure-cli.ps1 | iex
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.ps1 | iex
+
+# Teleport Agent/CLI Windows (tsh, tctl, tbot — latest + SHA256 verify)
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.ps1 | iex
 ```
 
 **Atau menggunakan `curl.exe` bawaan Windows 10/11:**
@@ -124,6 +139,29 @@ curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/insta
 # OCI CLI: paksa metode venv atau pin versi tertentu
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.sh | sh -s -- --method venv
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.sh | sh -s -- --version 3.54.0
+```
+
+### Teleport (Server & Agent)
+```bash
+# Teleport Server: dry-run, paksa tarball + systemd, atau langsung bootstrap /etc/teleport.yaml ACME
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-server.sh | sh -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-server.sh | sh -s -- --method tarball
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-server.sh | sh -s -- \
+  --cluster-name teleport.example.com --email admin@example.com
+
+# Teleport Agent (Linux/macOS): dry-run atau install + generate SSH agent /etc/teleport.yaml otomatis
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.sh | sh -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.sh | sh -s -- \
+  --proxy teleport.example.com:443 --token "<JOIN_TOKEN>" --labels env=prod,os=linux
+
+# Teleport Agent (macOS): metode .pkg atau Homebrew
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.sh | sh -s -- --method pkg
+```
+
+```powershell
+# Teleport Windows: install CLI + teleport-windows-auth-setup.exe (untuk Non-AD RDP)
+$s = irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.ps1
+& ([scriptblock]::Create($s)) -Component all
 ```
 
 ---
@@ -193,6 +231,14 @@ brew update && brew install azure-cli
 # Linux & macOS (Non-interaktif)
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh)" -- --accept-all-defaults
 oci --version
+```
+
+### 3.8. Teleport (Resmi `cdn.teleport.dev`)
+```bash
+# Linux (auto-resolve latest dari GitHub lalu jalankan installer resmi Teleport)
+VER=$(curl -fsSL https://api.github.com/repos/gravitational/teleport/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
+curl -fsSL https://cdn.teleport.dev/install.sh | bash -s "${VER}" oss
+teleport version
 ```
 
 ---

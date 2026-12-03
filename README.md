@@ -17,7 +17,7 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
 │   ├── containers-k8s/           # Docker, Kubernetes CLI & Troubleshooting, K8s Security Topology
 │   ├── devops-gitops/            # Git CLI, GitOps (Argo CD & Flux), Software Deployments
 │   └── cloud-architecture/       # Multi-Cloud Services, Landing Zone, DevSecOps/SecOps, DevSecOps Skills, Cloud Architect
-├── scripts/                      # Installer lintas OS via curl (IaC & Multi-Cloud CLI latest stable)
+├── scripts/                      # Installer lintas OS via curl (IaC, Multi-Cloud CLI, & Teleport latest stable)
 │   ├── README.md
 │   ├── install-terraform.{sh,ps1}  # Terraform latest stable (Linux, macOS, BSD, Windows)
 │   ├── install-opentofu.{sh,ps1}   # OpenTofu latest stable (Linux, macOS, BSD, Windows)
@@ -25,7 +25,9 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
 │   ├── install-aws-cli.{sh,ps1}    # AWS CLI v2 latest (Linux, macOS, WSL, Windows)
 │   ├── install-gcp-cli.{sh,ps1}    # Google Cloud CLI / gcloud latest (Linux, macOS, WSL, Windows)
 │   ├── install-azure-cli.{sh,ps1}  # Azure CLI / az latest (Linux, macOS, WSL, Windows)
-│   └── install-oci-cli.{sh,ps1}    # Oracle Cloud CLI / oci latest (Linux, macOS, WSL, Windows)
+│   ├── install-oci-cli.{sh,ps1}    # Oracle Cloud CLI / oci latest (Linux, macOS, WSL, Windows)
+│   ├── install-teleport-server.sh  # Teleport Server latest stable (semua distro Linux)
+│   └── install-teleport-agent.{sh,ps1} # Teleport Agent & CLI latest stable (Linux, macOS, Windows, WSL)
 └── samples/                      # Template IaC & Configuration Management siap pakai (Terraform, CloudFormation, & Ansible)
     ├── README.md
     ├── aws/                      # Terraform AWS (VPC + EC2 + IAM + OIDC)
@@ -39,7 +41,7 @@ Koleksi panduan lengkap, cheatsheet, blueprint arsitektur, dan template siap pak
 
 ## Instalasi Cepat via `curl` (Semua OS)
 
-Repositori ini menyediakan script installer otomatis (*auto-detect* OS & arsitektur + verifikasi **SHA256** untuk binary IaC) di folder [`scripts/`](scripts/) untuk menginstall **versi terbaru yang stabil (*latest stable*)** bagi **Terraform, OpenTofu, Ansible, AWS CLI v2, GCP CLI (`gcloud`), Azure CLI (`az`), & OCI CLI (`oci`)**. Lihat opsi lanjutan (`--version`, `--dry-run`, `--install-dir`, `--components`, & alternatif upstream) di [scripts/README.md](scripts/README.md).
+Repositori ini menyediakan script installer otomatis (*auto-detect* OS & arsitektur + verifikasi **SHA256** untuk binary IaC & Teleport) di folder [`scripts/`](scripts/) untuk menginstall **versi terbaru yang stabil (*latest stable*)** bagi **Terraform, OpenTofu, Ansible, AWS CLI v2, GCP CLI (`gcloud`), Azure CLI (`az`), OCI CLI (`oci`), serta Teleport (Server semua Linux & Agent semua OS)**. Lihat opsi lanjutan (`--version`, `--dry-run`, `--install-dir`, `--components`, `--proxy`/`--token`, & alternatif upstream) di [scripts/README.md](scripts/README.md).
 
 ### Linux, macOS, BSD, WSL & Unix
 
@@ -54,6 +56,10 @@ curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-gcp-cli.sh | sh
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-azure-cli.sh | sh
 curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.sh | sh
+
+# Zero-Trust Access: Teleport Server (semua Linux) & Teleport Agent/CLI (Linux, macOS, WSL)
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-server.sh | sh
+curl -fsSL https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.sh | sh
 ```
 
 ### Windows (PowerShell)
@@ -68,6 +74,9 @@ irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-aws-
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-gcp-cli.ps1 | iex
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-azure-cli.ps1 | iex
 irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-cli.ps1 | iex
+
+# Zero-Trust Access: Teleport Windows CLI (tsh, tctl, tbot) & Non-AD Auth Setup (-Component all)
+irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-teleport-agent.ps1 | iex
 ```
 
 ---
@@ -112,6 +121,7 @@ irm https://raw.githubusercontent.com/andonebekasi/iac/main/scripts/install-oci-
 | [Panduan Lengkap DevSecOps & SecOps Multi-Cloud](docs/cloud-architecture/devsecops-secops-cloud-guide.md) | Gabungan Shift-Left DevSecOps dan Cloud SOC / SecOps (Runtime Detection, SIEM/SOAR, Automated Incident Response) di AWS, GCP, Azure, & OCI. |
 | [Matriks Skill & Panduan Kompetensi DevSecOps](docs/cloud-architecture/devsecops-skills-matrix-guide.md) | Peta level kompetensi wajib & panduan teknis: Java/Spring Security (code review), Jenkins hardening & DevSecOps pipeline, Golang review, serta Cloud Security (Alibaba Cloud & AWS: IAM, Network, Secrets). |
 | [Bedah JD & Use Case: Lead Cloud Solution Architect](docs/cloud-architecture/lead-cloud-solution-architect-jd-usecases.md) | Bedah tanggung jawab, kualifikasi, dan use case arsitektur nyata Lead Cloud Solution Architect di sektor Asuransi / FSI. |
+| [Panduan Lengkap Teleport (Server, Agent, CLI & Troubleshooting)](docs/cloud-architecture/teleport-guide.md) | Instalasi `curl` Server (semua Linux) & Agent (semua OS), konfigurasi Linux/Windows (AD, Non-AD RDP, OpenSSH)/macOS/K8s/DB/App/Machine ID, cheatsheet `tsh`/`tctl`/`teleport`/`tbot`, & troubleshooting playbook. |
 
 #### Matriks Skill DevSecOps (Ringkasan Cepat)
 
